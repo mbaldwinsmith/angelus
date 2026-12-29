@@ -13,8 +13,6 @@ At the start of the day, in the middle of work and as evening falls, the Angelus
 ![English and Latin](https://img.shields.io/badge/English-Latin-805816)
 [![GPL v3](https://img.shields.io/badge/licence-GPLv3-60476a)](LICENSE)
 
-> **Annunciation Edition preview.** This branch describes the proposed edition. The live link opens the current public release.
-
 ## A moment for prayer
 
 Choose traditional English, contemporary English or Latin. Read straight through, unfold the words of a repeated Hail Mary, or let **Guided** take you through one exchange at a time. Praying together? One person leads the versicle (V.) and the others answer (R.).
@@ -61,7 +59,7 @@ Compare the [Compendium, Appendix A](https://www.vatican.va/archive/compendium_c
 No build step or application dependencies. Serve the repository over HTTPS or localhost.
 
 ```sh
-git clone --branch dev/annunciation-edition https://github.com/mbaldwinsmith/angelus.git
+git clone https://github.com/mbaldwinsmith/angelus.git
 cd angelus
 python -m http.server 8040 --bind 127.0.0.1
 ```

@@ -1,6 +1,6 @@
 # Annunciation Edition review
 
-The existing prayer texts in [prayers.js](../prayers.js) and the words of the Act of Adoration are preserved. The app’s explanatory copy, seasonal timing descriptions and reading controls have been revised on this branch.
+The existing prayer texts in [prayers.js](../prayers.js) and the words of the Act of Adoration are preserved. The app’s explanatory copy, seasonal timing descriptions and reading controls have been revised for this edition.
 
 ## Texts and calendar
 
@@ -9,7 +9,7 @@ The existing prayer texts in [prayers.js](../prayers.js) and the words of the Ac
 - Latin differences include *Genitrix* alongside the Compendium’s *génetrix*, unaccented text, and *eundem* in the Regina Caeli conclusion. A possible editorial change would set off the vocative in *quaesumus, Domine,* with commas. No changes applied.
 - The app observes a fixed interval of quiet. Actual church bell practice follows the liturgies and local custom. See [Paschalis Sollemnitatis §50](https://liturgyoffice.org.uk/Calendar/Seasons/Documents/TriduumPF.shtml) and the [USCCB on the Triduum](https://www.usccb.org/prayer-and-worship/liturgical-year-and-calendar/triduum/questions-and-answers). The app’s change at Easter midnight does not define the liturgical end of the Triduum.
 
-## Proposed GitHub About fields
+## Approved GitHub About fields
 
 **Description**
 
@@ -21,8 +21,8 @@ The existing prayer texts in [prayers.js](../prayers.js) and the words of the Ac
 
 `angelus` `regina-caeli` `marian-devotion` `daily-prayer` `catholic` `christianity` `catholic-prayers` `prayer` `latin` `liturgical-calendar` `devotional` `prayer-app` `pwa` `offline-first` `installable` `javascript` `vanilla-js` `service-worker` `zero-dependencies` `web-speech-api`
 
-**Preview** Use the [existing golden bell](../social-preview.png). These settings have not been published.
+**Preview** Use the [existing golden bell](../social-preview.png).
 
-## Before release
+## Physical device checks
 
-Review the new explanatory text, reminder behaviour and reader. If approved, remove the preview notice and switch the clone example to the default branch at release. Confirm installation on a physical device, reopen in airplane mode, check TalkBack and VoiceOver, and verify notification delivery and imported calendar alerts in the target apps.
+Confirm installation on a physical device, reopen in airplane mode, check TalkBack and VoiceOver, and verify notification delivery and imported calendar alerts in the target apps.
