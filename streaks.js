@@ -1,3 +1,4 @@
+import { read, write } from './storage.js?v=11';
 // streaks.js — Subtle streak tracking via localStorage
 
 const KEY = 'angelus_streak';
@@ -36,8 +37,11 @@ export function hasPrayedToday() {
 
 export function getHistory() {
   try {
-    return JSON.parse(localStorage.getItem(HISTORY_KEY)) || {};
-  } catch { return {}; }
+    const h = JSON.parse(read(HISTORY_KEY));
+    return h && typeof h === 'object' && !Array.isArray(h) ? h : {};
+  } catch {
+    return {};
+  }
 }
 
 // Backfill history from streak data for prayers recorded before history tracking was added.
@@ -50,23 +54,37 @@ export function migrateHistoryFromStreak() {
     const d = new Date(data.lastDate + 'T12:00:00');
     d.setDate(d.getDate() - i);
     const dateStr = toDateKey(d);
-    if (!h[dateStr]) { h[dateStr] = true; changed = true; }
+    if (!h[dateStr]) {
+      h[dateStr] = true;
+      changed = true;
+    }
   }
-  if (changed) localStorage.setItem(HISTORY_KEY, JSON.stringify(h));
+  if (changed) write(HISTORY_KEY, JSON.stringify(h));
 }
 
 function load() {
   try {
-    return JSON.parse(localStorage.getItem(KEY)) || { streak: 0, lastDate: null, total: 0 };
-  } catch { return { streak: 0, lastDate: null, total: 0 }; }
+    const data = JSON.parse(read(KEY));
+    if (
+      Number.isSafeInteger(data?.streak) &&
+      data.streak >= 0 &&
+      data.streak < 100000 &&
+      Number.isSafeInteger(data.total) &&
+      typeof data.lastDate === 'string'
+    )
+      return data;
+    return { streak: 0, lastDate: null, total: 0 };
+  } catch {
+    return { streak: 0, lastDate: null, total: 0 };
+  }
 }
 
 function save(data) {
-  localStorage.setItem(KEY, JSON.stringify(data));
+  write(KEY, JSON.stringify(data));
 }
 
 function saveHistory(dateStr) {
   const h = getHistory();
   h[dateStr] = true;
-  localStorage.setItem(HISTORY_KEY, JSON.stringify(h));
+  write(HISTORY_KEY, JSON.stringify(h));
 }

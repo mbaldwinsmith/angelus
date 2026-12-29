@@ -1,85 +1,89 @@
-// notifications.js — Push notification scheduling for 6am, 12pm, 6pm
+import { getSeason } from './prayers.js?v=11';
+import { read, write } from './storage.js?v=11';
 
-export const BELL_HOURS = [6, 12, 18];
-
-export async function requestPermission() {
-  if (!('Notification' in window)) return 'unsupported';
-  if (Notification.permission === 'granted') {
-    await tryRegisterPeriodicSync();
-    return 'granted';
+export const hours = [6, 12, 18];
+export function schedule() {
+  let saved;
+  try {
+    saved = JSON.parse(read('angelus_notif'));
+  } catch {
+    /* recover below */
   }
-  if (Notification.permission === 'denied') return 'denied';
-  const result = await Notification.requestPermission();
-  if (result === 'granted') await tryRegisterPeriodicSync();
-  return result;
-}
-
-async function tryRegisterPeriodicSync() {
-  if (!('serviceWorker' in navigator)) return;
-  if (!('periodicSync' in ServiceWorkerRegistration.prototype)) return;
-  try {
-    const reg = await navigator.serviceWorker.ready;
-    // minInterval: 6 hours — browser may fire less frequently
-    await reg.periodicSync.register('angelus-bell', { minInterval: 6 * 60 * 60 * 1000 });
-  } catch { /* permission denied or not supported — setTimeout path handles it */ }
-}
-
-export function getPermission() {
-  if (!('Notification' in window)) return 'unsupported';
-  return Notification.permission;
-}
-
-export function getSchedule() {
-  try {
-    const schedule = JSON.parse(localStorage.getItem('angelus_notif'));
-    if (!schedule) return { enabled: false, hours: [...BELL_HOURS] };
-    const hours = Array.isArray(schedule.hours)
-      ? schedule.hours.filter(hour => BELL_HOURS.includes(hour))
-      : [...BELL_HOURS];
-    return { enabled: Boolean(schedule.enabled), hours };
-  } catch { return { enabled: false, hours: [...BELL_HOURS] }; }
-}
-
-export function saveSchedule(schedule) {
-  localStorage.setItem('angelus_notif', JSON.stringify(schedule));
-}
-
-// Schedule via periodic background sync or fallback to setTimeout for current session
-export function scheduleSessionAlarms(onBell) {
-  const schedule = getSchedule();
-  if (!schedule.enabled) return [];
-  const timers = [];
-  const scheduleHour = hour => {
-    const now = new Date();
-    const next = new Date();
-    next.setHours(hour, 0, 0, 0);
-    if (next <= now) next.setDate(next.getDate() + 1);
-    const ms = next - now;
-    const id = setTimeout(() => {
-      showNotification(hour);
-      if (onBell) onBell(hour);
-      scheduleHour(hour);
-    }, ms);
-    timers.push(id);
+  return {
+    enabled: saved?.enabled === true,
+    hours: Array.isArray(saved?.hours) ? hours.filter((h) => saved.hours.includes(h)) : hours,
   };
-  schedule.hours.forEach(scheduleHour);
-  return timers;
+}
+export function bell(date, prefs) {
+  const hour = date.getHours();
+  if (!prefs.enabled || !hours.includes(hour) || !prefs.hours.includes(hour) || date.getMinutes())
+    return;
+  const season = getSeason(date);
+  if (season === 'triduum') return;
+  return season === 'eastertide' ? 'Regina Caeli' : 'Angelus';
 }
 
-export function showNotification(hour) {
-  if (Notification.permission !== 'granted') return;
-  const labels = { 6: 'Morning Angelus', 12: 'Midday Angelus', 18: 'Evening Angelus' };
-  const label = labels[hour] || 'Angelus';
-  new Notification(label, {
-    body: 'The angel of the Lord declared unto Mary…',
-    icon: './icons/icon-192.png',
-    badge: './icons/badge-72.png',
-    tag: `angelus-bell-${hour}`,
-    renotify: true,
-    silent: false
+export async function ring() {
+  if (!bell(new Date(), schedule()) || !navigator.locks || !navigator.serviceWorker) return;
+  await navigator.locks.request('angelus-bell', async () => {
+    const registration = await navigator.serviceWorker.getRegistration();
+    const now = new Date();
+    const title = bell(now, schedule());
+    if (!registration?.active || !title || window.Notification?.permission !== 'granted') return;
+    const tag = 'angelus-' + now.toDateString() + '-' + now.getHours();
+    if (read('angelus_last') === tag || !write('angelus_last', tag)) return;
+    await registration.showNotification(title, {
+      tag,
+      icon: './icons/icon-192.png',
+      badge: './icons/badge-72.png',
+      body: 'A moment for prayer',
+      silent: false,
+    });
   });
 }
 
-export function clearTimers(timers = []) {
-  timers.forEach(id => clearTimeout(id));
+// Floating local times follow the importing calendar. Group contiguous days
+// into finite series so the quiet interval and Easter title survive export.
+export function calendar(selected, now = new Date()) {
+  const stamp = now.toISOString().replace(/[-:]/g, '').split('.')[0] + 'Z';
+  const pad = (n) => String(n).padStart(2, '0');
+  const lines = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Angelus.live//Prayer//EN'];
+  for (const h of hours.filter((h) => selected.includes(h))) {
+    let series;
+    function flush() {
+      if (!series) return;
+      const { day, title, count } = series;
+      const time = day + 'T' + pad(h) + '0000';
+      lines.push(
+        'BEGIN:VEVENT',
+        'UID:' + time + '@angelus.live',
+        'DTSTAMP:' + stamp,
+        'DTSTART:' + time,
+        'DURATION:PT5M',
+        'TRANSP:TRANSPARENT',
+        'SUMMARY:' + title,
+        'URL:https://angelus.live/',
+        'RRULE:FREQ=DAILY;COUNT=' + count,
+        'BEGIN:VALARM',
+        'TRIGGER:PT0S',
+        'ACTION:DISPLAY',
+        'DESCRIPTION:' + title,
+        'END:VALARM',
+        'END:VEVENT',
+      );
+    }
+    for (let i = 0; i < 365; i++) {
+      const d = new Date(now.getFullYear(), now.getMonth(), now.getDate() + i, h);
+      const title = d > now && bell(d, { enabled: true, hours: selected });
+      if (!title || series?.title !== title) {
+        flush();
+        series = title
+          ? { title, count: 0, day: d.getFullYear() + pad(d.getMonth() + 1) + pad(d.getDate()) }
+          : null;
+      }
+      if (series) series.count++;
+    }
+    flush();
+  }
+  return [...lines, 'END:VCALENDAR', ''].join('\r\n');
 }

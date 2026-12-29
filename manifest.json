@@ -4,7 +4,6 @@
   "description": "The Angelus prayer for morning, midday, and evening",
   "start_url": "./",
   "display": "standalone",
-  "orientation": "portrait",
   "background_color": "#0d1117",
   "theme_color": "#0d1117",
   "icons": [

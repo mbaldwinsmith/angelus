@@ -1,107 +1,81 @@
+[![Angelus — a golden bell against the midnight sky](social-preview.png)](https://angelus.live/)
+
 # Angelus
 
-A no-build progressive web app for the Angelus and Regina Caeli — the traditional Catholic prayer of the Incarnation, prayed at 6am, noon, and 6pm.
+*The Incarnation, thrice daily.*
 
-## Features
+At the start of the day, in the middle of work and as evening falls, the Angelus invites us to pause with Mary and remember that the Word became flesh.
 
-- **Three prayer modes** — Traditional, Contemporary, and Latin
-- **Full liturgical calendar** — automatically serves the correct prayer for every season:
-  - Ordinary time → the Angelus
-  - Advent → Angelus with Advent framing
-  - Lent → Angelus with Lenten framing
-  - Holy Thursday evening through Holy Saturday (Triduum) → solemn display; bells are silent
-  - Easter Sunday through Pentecost (Eastertide) → Regina Caeli
-- **Bell reminders** — optional push notifications at 6am, 12pm, and 6pm; configurable per time slot; background delivery via Periodic Background Sync where supported
-- **Audio narration** — reads the prayer aloud via the Web Speech API, with a Latin voice for Latin mode
-- **Streak tracking** — records daily prayer with a running streak and total count
-- **Prayer history calendar** — month grid showing prayed, missed, and future days; navigate back month by month
-- **Offline support** — service worker caches all assets; network-first for HTML, cache-first for everything else
-- **Dark / light theme** — follows system preference by default; toggle in the nav bar
-- **Installable** — full PWA manifest with icons; install to home screen on iOS and Android
+**[Pray the Angelus](https://angelus.live/)** · [See the mobile reader](docs/mobile.png) · [Prayer sources](#prayer-and-tradition)
 
-## Getting Started
+![Installable PWA](https://img.shields.io/badge/PWA-installable-29364b)
+![Offline reading](https://img.shields.io/badge/reading-offline-456455)
+![English and Latin](https://img.shields.io/badge/English-Latin-805816)
+[![GPL v3](https://img.shields.io/badge/licence-GPLv3-60476a)](LICENSE)
 
-No build step, no package manager, no dependencies.
+> **Annunciation Edition preview.** This branch describes the proposed edition. The live link opens the current public release.
 
-```bash
-git clone https://github.com/mbaldwinsmith/angelus.git
+## A moment for prayer
+
+Choose traditional English, contemporary English or Latin. Read straight through, unfold the words of a repeated Hail Mary, or let **Guided** take you through one exchange at a time. Praying together? One person leads the versicle (V.) and the others answer (R.).
+
+Open the cog to change the text size, follow your device’s theme or keep every Hail Mary in view. Where a matching local voice is available, the speaker reads the prayer aloud. In Guided view it reads one step and moves to the next.
+
+Recording is optional. Each day counts once, however often you pray. You can hide the button and history together without erasing earlier entries.
+
+![Desktop reader in the light theme](docs/desktop.png)
+
+<details>
+<summary>See the midnight theme on a phone</summary>
+
+<img src="docs/mobile.png" width="320" alt="The Angelus in dark mode with the opening versicle, response and Hail Mary">
+
+</details>
+
+## Carry it with you
+
+Open the app online and check **Prayer settings → Install and use offline**. When it reports ready, the prayers are available without a connection. Choose **Install app** or **Add to Home Screen** in a supporting browser. On iPhone and iPad, look in the Share menu.
+
+Preferences, reminders and history stay in this browser. Clearing site data removes them and the offline copy. When storage is blocked, changes may last only for the current tab. No account or analytics. An imported calendar is managed separately by your calendar provider.
+
+### Morning, noon and evening
+
+Choose any combination of **6 am, noon and 6 pm** in local time.
+
+- **Browser reminders** need permission, a supported browser and an open, awake app. Closing or suspending it can skip a reminder. There is no push server.
+- **Calendar download** works without notification permission. Import the file once into a separate calendar for the coming 365 days. Check its time zone and alerts. Delete that calendar before replacing it. Changing app settings will leave imported events in place.
+
+Choose one method to avoid duplicate alerts.
+
+## Prayer and tradition
+
+The Angelus draws on Luke 1:26–38 and John 1:14. Its collect carries us from the Incarnation through the Cross to the Resurrection. See [Paul VI, *Marialis Cultus*, §41](https://www.vatican.va/content/paul-vi/en/apost_exhortations/documents/hf_p-vi_exh_19740202_marialis-cultus.html).
+
+Advent and Lent have their own colours. The app pauses reminders from **6 pm on Holy Thursday through Holy Saturday**, offering an Act of Adoration. This is the app’s local schedule. From Easter Sunday through Pentecost inclusive, the **Regina Caeli** takes the place of the Angelus, following the Western calendar. See the [Directory on Popular Piety, §§195–196](https://www.vatican.va/content/dam/wss/roman_curia/congregations/ccdds/documents/rc_con_ccdds_doc_20020513_vers-direttorio_en.html).
+
+Compare the [Compendium, Appendix A](https://www.vatican.va/archive/compendium_ccc/documents/archive_2005_compendium-ccc_en.html) with the [texts used here](prayers.js). The English versions differ in diction. The traditional and Latin Angelus close with a prayer for divine assistance where the Compendium gives the Gloria Patri. [Read the comparison notes](docs/review.md).
+
+<details>
+<summary>Development and testing</summary>
+
+No build step or application dependencies. Serve the repository over HTTPS or localhost.
+
+```sh
+git clone --branch dev/annunciation-edition https://github.com/mbaldwinsmith/angelus.git
 cd angelus
+python -m http.server 8040 --bind 127.0.0.1
 ```
 
-Then serve the directory with any static file server. For example:
+Open http://127.0.0.1:8040/ in a modern browser. In a second terminal run the following checks with Node 24 and Python Playwright with Chromium installed. Optionally set AXE to a local axe.min.js and CHROME to the Chromium executable.
 
-```bash
-# Python
-python -m http.server 8000
-
-# Node (npx)
-npx serve .
+```sh
+TZ=Europe/London node tests/calendar.mjs
+python tests/browser.py
+python tests/resilience.py
 ```
 
-Open `http://localhost:8000`. The service worker requires a secure origin (`https://` or `localhost`) to register.
+The reader and narration share the prayer sequence in app.js. The seasonal logic lives in prayers.js. notifications.js handles local alerts and calendar downloads. storage.js supports streaks.js and preferences. For each release bump the asset queries in the HTML, module imports and sw.js together with the cache version. Close all existing tabs to activate an updated worker.
 
-To use as a PWA, deploy to any static host (GitHub Pages, Netlify, Cloudflare Pages, etc.) over HTTPS and install from the browser's prompt.
-
-## Project Structure
-
-```
-angelus/
-├── index.html        # Shell — single div, no framework
-├── app.js            # Main module: state, rendering, event wiring
-├── prayers.js        # All prayer text + liturgical season logic
-├── streaks.js        # Daily prayer tracking and history
-├── notifications.js  # Push notification scheduling
-├── audio.js          # Web Speech API narration
-├── sw.js             # Service worker — caching and background sync
-├── manifest.json     # PWA manifest
-└── style.css         # All styles — no preprocessor
-```
-
-## Liturgical Calendar
-
-Dates are calculated dynamically on each load — no hardcoded years or lookup tables.
-
-**Easter** is derived using the anonymous Gregorian algorithm (Meeus/Jones/Butcher), accurate for any year from 1583 onward. Everything else follows from it:
-
-| Season | Dates |
-|--------|-------|
-| Lent | Ash Wednesday (Easter − 46) through Holy Saturday |
-| Triduum | Holy Thursday evening (Easter − 3, from 6pm) through Holy Saturday (Easter − 1) |
-| Eastertide | Easter Sunday through Pentecost (Easter + 49) |
-| Advent | First Sunday of Advent (Sunday between Nov 27–Dec 3) through Dec 24 |
-
-The app transitions between seasons automatically at midnight.
-
-## Browser Support
-
-Requires a modern browser with ES module support. Full feature availability:
-
-| Feature | Requirement |
-|---------|-------------|
-| Core prayer | Any modern browser |
-| Service worker / offline | Chrome, Firefox, Safari 16+ |
-| Push notifications | Chrome, Firefox (not Safari on iOS) |
-| Periodic Background Sync | Chrome on Android |
-| Audio narration | Any browser with Web Speech API |
-
-## Prayer Texts
-
-The prayer texts have been verified against authoritative sources. All text lives in [`prayers.js`](prayers.js) and is straightforward to correct if needed.
-
-## Storage
-
-All data is stored in `localStorage` under the following keys:
-
-| Key | Contents |
-|-----|----------|
-| `angelus_mode` | Selected prayer mode |
-| `angelus_theme` | Theme override (`light` or `dark`) |
-| `angelus_streak` | Streak count, last date, total prayers |
-| `angelus_history` | Prayer history (date → boolean) |
-| `angelus_notif` | Notification schedule |
-
-No data leaves the device.
-
-## License
+</details>
 
 [GNU General Public License v3.0](LICENSE)

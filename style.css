@@ -1,841 +1,427 @@
-/* style.css — Angelus PWA
-   Aesthetic: Illuminated manuscript — midnight, gold, crimson */
-
-@import url('https://fonts.googleapis.com/css2?family=IM+Fell+English:ital@0;1&family=IM+Fell+English+SC&display=swap');
-
-/* ── Variables ───────────────────────────────────── */
+* {
+  box-sizing: border-box;
+}
+[hidden] {
+  display: none !important;
+}
 :root {
-  --season-color: #c9a84c;
-  --season-dim:   #8a6f2e;
-  --bg:           #0e0f14;
-  --bg2:          #14151c;
-  --bg3:          #1a1c26;
-  --surface:      #1e2030;
-  --border:       #2e3050;
-  --gold:         #c9a84c;
-  --gold-bright:  #e8c96a;
-  --gold-dim:     #8a6f2e;
-  --crimson:      #8b1a2a;
-  --crimson-soft: #d0606e;
-  --text:         #e8e0d0;
-  --text-mid:     #b0a890;
-  --text-dim:     #8a8070;
-  --white:        #f5f0e8;
-  --radius:       4px;
-  --max-w:        560px;
-  font-size: 16px;
+  color-scheme: light dark;
+  --ink: light-dark(#292032, #f5ebda);
+  --page: light-dark(#faf6ed, #101623);
+  --tint: light-dark(#ede4d3, #20293b);
+  --gold: light-dark(#775115, #f3ce80);
+  --accent: light-dark(#8e3430, #ffada0);
+  --muted: light-dark(#62554a, #cbbfae);
+  --rule: color-mix(in srgb, var(--gold) 33%, transparent);
+  --size: 1.2rem;
 }
-
-@media (prefers-color-scheme: light) {
-  :root:not([data-theme="dark"]) {
-    --bg:           #f5f0e6;
-    --bg2:          #ede8da;
-    --bg3:          #e5dece;
-    --surface:      #ddd7c8;
-    --border:       #c8bfa8;
-    --gold:         #8a6220;
-    --gold-bright:  #6a4a10;
-    --gold-dim:     #b8952a;
-    --crimson:      #7a1020;
-    --crimson-soft: #921828;
-    --text:         #2a2418;
-    --text-mid:     #5a4e38;
-    --text-dim:     #6e6050;
-    --white:        #1a1408;
-  }
+:root[data-theme='light'] {
+  color-scheme: light;
 }
-
-[data-theme="dark"] {
-  --bg:           #0e0f14;
-  --bg2:          #14151c;
-  --bg3:          #1a1c26;
-  --surface:      #1e2030;
-  --border:       #2e3050;
-  --gold:         #c9a84c;
-  --gold-bright:  #e8c96a;
-  --gold-dim:     #8a6f2e;
-  --crimson:      #8b1a2a;
-  --crimson-soft: #d0606e;
-  --text:         #e8e0d0;
-  --text-mid:     #b0a890;
-  --text-dim:     #8a8070;
-  --white:        #f5f0e8;
+:root[data-theme='dark'] {
+  color-scheme: dark;
 }
-
-[data-theme="light"] {
-  --bg:           #f5f0e6;
-  --bg2:          #ede8da;
-  --bg3:          #e5dece;
-  --surface:      #ddd7c8;
-  --border:       #c8bfa8;
-  --gold:         #8a6220;
-  --gold-bright:  #6a4a10;
-  --gold-dim:     #b8952a;
-  --crimson:      #7a1020;
-  --crimson-soft: #921828;
-  --text:         #2a2418;
-  --text-mid:     #5a4e38;
-  --text-dim:     #6e6050;
-  --white:        #1a1408;
+[data-size='small'] {
+  --size: 1.05rem;
 }
-
-/* ── Liturgical season accents ───────────────────── */
-body[data-season="lent"]       { --season-color: #9a7aba; --season-dim: #6a4a9a; }
-body[data-season="triduum"]    { --season-color: #7a7068; --season-dim: #504840; }
-body[data-season="advent"]     { --season-color: #6a92c8; --season-dim: #4a6aac; }
-body[data-season="eastertide"] { --season-color: #e0d070; --season-dim: #b0a050; }
-
-/* ── Reset ───────────────────────────────────────── */
-*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-
+[data-size='large'] {
+  --size: 1.5rem;
+}
+[data-season='advent'] {
+  --page: light-dark(#f5f3fc, #16152c);
+  --gold: light-dark(#50417e, #c7bdff);
+}
+[data-season='lent'] {
+  --page: light-dark(#f8f1f6, #211827);
+  --gold: light-dark(#663f64, #dec3de);
+}
+[data-season='triduum'] {
+  --page: light-dark(#f0efeb, #1a1a1b);
+  --gold: light-dark(#474341, #dbd6ce);
+}
+[data-season='eastertide'] {
+  --page: light-dark(#fffdf4, #201908);
+  --gold: light-dark(#835605, #ffda79);
+}
 body {
-  background: var(--bg);
-  color: var(--text);
-  font-family: 'IM Fell English', Georgia, serif;
-  min-height: 100dvh;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  overflow-x: hidden;
+  margin: 0;
+  background: var(--page);
+  color: var(--ink);
+  font:
+    1rem/1.5 Georgia,
+    'Times New Roman',
+    serif;
+  overflow-wrap: anywhere;
 }
-
-/* ── Noise texture overlay ───────────────────────── */
-body::before {
-  content: '';
-  position: fixed;
-  inset: 0;
-  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");
-  pointer-events: none;
-  z-index: 0;
-  opacity: 0.5;
-}
-
-/* ── Layout ──────────────────────────────────────── */
 #app {
-  width: 100%;
-  max-width: var(--max-w);
-  padding: 0 1.25rem 3rem;
-  position: relative;
-  z-index: 1;
+  max-width: 39rem;
+  margin: auto;
+  padding: max(1rem, env(safe-area-inset-top)) max(1rem, env(safe-area-inset-right))
+    max(3rem, env(safe-area-inset-bottom)) max(1rem, env(safe-area-inset-left));
 }
-
-/* ── Header ──────────────────────────────────────── */
-header {
+.heading {
   text-align: center;
-  padding: 2.5rem 0 1.5rem;
-  position: relative;
-}
-
-.header-rule {
-  display: flex;
-  align-items: center;
-  gap: 0.75rem;
-  margin-bottom: 1rem;
-  color: var(--season-dim);
-  font-size: 0.7rem;
-  letter-spacing: 0.15em;
-  transition: color 0.6s ease;
-}
-.header-rule::before, .header-rule::after {
-  content: '';
-  flex: 1;
-  height: 1px;
-  background: linear-gradient(90deg, transparent, var(--season-dim), transparent);
-  transition: background 0.6s ease;
-}
-
-h1 {
-  font-family: 'IM Fell English SC', Georgia, serif;
-  font-size: clamp(2rem, 8vw, 2.8rem);
   color: var(--gold);
-  font-weight: 400;
-  letter-spacing: 0.08em;
-  line-height: 1;
-  margin-bottom: 0.25rem;
+  margin: clamp(0px, 2vh, 2rem) 0 1.1rem;
 }
-
-.subtitle {
-  font-style: italic;
-  color: var(--text-mid);
-  font-size: 0.9rem;
-  letter-spacing: 0.04em;
-}
-
-.time-badge {
-  display: inline-block;
-  font-size: 0.7rem;
-  letter-spacing: 0.12em;
-  color: var(--text-dim);
-  text-transform: uppercase;
-  margin-top: 0.5rem;
-}
-
-/* ── Controls bar ────────────────────────────────── */
-.controls {
+.crown,
+.toolbar,
+.actions,
+.top,
+#modes,
+fieldset,
+label {
   display: flex;
-  justify-content: space-between;
   align-items: center;
   gap: 0.5rem;
-  margin: 1rem 0 1.75rem;
-  padding: 0.6rem 0.75rem;
-  border-top: 1px solid var(--border);
-  border-bottom: 1px solid var(--border);
 }
-
-.mode-tabs {
-  display: flex;
-  gap: 0.25rem;
-}
-
-.mode-tab {
-  background: none;
-  border: 1px solid transparent;
-  color: var(--text-dim);
-  font-family: 'IM Fell English', Georgia, serif;
-  font-size: 0.75rem;
-  letter-spacing: 0.05em;
-  padding: 0.25rem 0.5rem;
-  cursor: pointer;
-  border-radius: var(--radius);
-  transition: all 0.18s ease;
-}
-.mode-tab:hover { color: var(--text-mid); border-color: var(--border); }
-.mode-tab.active {
-  color: var(--gold);
-  border-color: var(--gold-dim);
-  background: rgba(201,168,76,0.06);
-}
-
-.icon-btns {
-  display: flex;
-  gap: 0.25rem;
-}
-
-.icon-btn {
-  background: none;
-  border: 1px solid transparent;
-  color: var(--text-dim);
-  width: 2rem;
-  height: 2rem;
-  border-radius: var(--radius);
-  cursor: pointer;
-  display: grid;
-  place-items: center;
-  font-size: 0.9rem;
-  transition: all 0.18s ease;
-  position: relative;
-}
-.icon-btn:hover { color: var(--text-mid); border-color: var(--border); background: var(--surface); }
-.icon-btn.active { color: var(--gold); border-color: var(--gold-dim); background: rgba(201,168,76,0.06); }
-
-/* ── Prayer card ─────────────────────────────────── */
-.prayer-container {
-  animation: fadeIn 0.4s ease;
-}
-
-@keyframes fadeIn {
-  from { opacity: 0; transform: translateY(6px); }
-  to   { opacity: 1; transform: translateY(0); }
-}
-
-.prayer-title {
-  font-family: 'IM Fell English SC', Georgia, serif;
-  font-size: 1.45rem;
-  color: var(--gold);
-  letter-spacing: 0.06em;
-  text-align: center;
-  margin-bottom: 0.2rem;
-}
-
-.prayer-subtitle {
-  font-style: italic;
-  color: var(--text-dim);
-  font-size: 0.95rem;
-  text-align: center;
-  letter-spacing: 0.06em;
-  margin-bottom: 1.75rem;
-}
-
-.verse-block {
-  margin-bottom: 1.5rem;
-}
-
-.versicle-line {
-  display: grid;
-  grid-template-columns: 1rem 1fr;
-  gap: 0 0.5rem;
-  margin-bottom: 0.2rem;
-}
-
-.sigil {
-  color: var(--crimson-soft);
-  font-size: 0.85em;
-  padding-top: 0.1em;
-  user-select: none;
-}
-
-.versicle-text { color: var(--text); line-height: 1.55; font-size: 1.05rem; }
-.response-text { color: var(--text-mid); line-height: 1.55; font-size: 1.05rem; padding-left: 1.5rem; }
-
-.ornament {
-  text-align: center;
-  color: var(--season-dim);
-  font-size: 0.65rem;
-  letter-spacing: 0.3em;
-  margin: 1rem 0;
-  user-select: none;
-}
-
-/* ── Prayer sub-card (Hail Mary etc) ─────────────── */
-.sub-prayer {
-  background: var(--bg2);
-  border: 1px solid var(--border);
-  border-left: 3px solid var(--gold-dim);
-  border-radius: var(--radius);
-  padding: 0.9rem 1rem;
-  margin-top: 0.75rem;
-}
-
-.sub-prayer-title {
-  font-family: 'IM Fell English SC', Georgia, serif;
-  font-size: 0.75rem;
-  letter-spacing: 0.1em;
-  color: var(--gold-dim);
-  margin-bottom: 0.5rem;
-}
-
-.sub-prayer-text {
-  font-size: 0.9rem;
-  line-height: 1.7;
-  color: var(--text-mid);
-  white-space: pre-line;
-  font-style: italic;
-}
-
-/* ── Collect section ─────────────────────────────── */
-.collect-section {
-  margin-top: 1.75rem;
-  border-top: 1px solid var(--border);
-  padding-top: 1.5rem;
-}
-
-.collect-label {
-  font-family: 'IM Fell English SC', Georgia, serif;
-  font-size: 0.75rem;
-  letter-spacing: 0.12em;
-  color: var(--crimson-soft);
-  margin-bottom: 0.75rem;
-}
-
-.collect-text {
-  font-size: 1.05rem;
-  line-height: 1.75;
-  color: var(--text-mid);
-  font-style: italic;
-}
-
-.closing-text {
-  font-size: 0.82rem;
-  color: var(--text-dim);
-  white-space: pre-line;
-  margin-top: 1.25rem;
-  padding-top: 1rem;
-  border-top: 1px solid var(--border);
-  line-height: 1.7;
-}
-
-/* ── Complete button ─────────────────────────────── */
-.btn-complete {
-  display: block;
-  width: 100%;
-  margin-top: 2rem;
-  padding: 0.85rem;
-  background: none;
-  border: 1px solid var(--gold-dim);
-  color: var(--gold);
-  font-family: 'IM Fell English SC', Georgia, serif;
-  font-size: 0.85rem;
-  letter-spacing: 0.12em;
-  cursor: pointer;
-  border-radius: var(--radius);
-  transition: all 0.2s ease;
-}
-.btn-complete:hover {
-  background: rgba(201,168,76,0.08);
-  border-color: var(--gold);
-}
-.btn-complete.done {
-  color: var(--text-dim);
-  border-color: var(--border);
-  cursor: default;
-}
-
-/* ── Streak pill ─────────────────────────────────── */
-.streak-pill {
-  display: flex;
-  align-items: center;
-  gap: 0.35rem;
+.crown {
   justify-content: center;
-  margin-top: 1rem;
-  opacity: 0;
-  transition: opacity 0.4s ease;
-  color: var(--text-dim);
-  font-size: 0.75rem;
-  letter-spacing: 0.06em;
+  gap: 1rem;
 }
-.streak-pill.visible { opacity: 1; }
-.streak-flame {
-  font-size: 0.9rem;
-}
-
-/* ── Bell popup ──────────────────────────────────── */
-.bell-popup {
-  position: fixed;
-  z-index: 50;
-  background: var(--bg2);
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  padding: 1rem 1.1rem;
-  width: 220px;
-  box-shadow: 0 6px 20px rgba(0,0,0,0.35);
-  animation: fadeIn 0.15s ease;
-}
-
-.bell-popup-title {
-  font-family: 'IM Fell English SC', Georgia, serif;
-  font-size: 0.75rem;
-  letter-spacing: 0.1em;
-  color: var(--gold);
-  margin-bottom: 0.75rem;
-}
-
-.bell-popup-row {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  margin-bottom: 0.65rem;
-}
-
-.setting-label {
-  font-size: 0.88rem;
-  color: var(--text-mid);
-  letter-spacing: 0.02em;
-}
-.setting-sublabel {
-  font-size: 0.72rem;
-  color: var(--text-dim);
-  font-style: italic;
-  margin-top: 0.15rem;
-}
-
-/* Toggle switch */
-.toggle {
-  position: relative;
-  width: 2.5rem;
-  height: 1.4rem;
-  flex-shrink: 0;
-}
-.toggle input { opacity: 0; width: 0; height: 0; }
-.toggle-track {
-  position: absolute;
-  inset: 0;
-  background: var(--border);
-  border-radius: 1rem;
-  cursor: pointer;
-  transition: background 0.2s ease;
-}
-.toggle-track::after {
+.crown:before,
+.crown:after {
   content: '';
-  position: absolute;
-  top: 50%; left: 2px;
-  width: 1rem; height: 1rem;
-  background: var(--text-dim);
-  border-radius: 50%;
-  transform: translateY(-50%);
-  transition: transform 0.2s ease, background 0.2s ease;
+  width: 24%;
+  height: 1px;
+  background: linear-gradient(to right, transparent, var(--rule), var(--gold));
 }
-.toggle input:checked + .toggle-track { background: var(--gold-dim); }
-.toggle input:checked + .toggle-track::after {
-  transform: translate(1.1rem, -50%);
-  background: var(--gold);
+.crown:after {
+  transform: rotate(180deg);
 }
-
-.bell-checks {
-  display: flex;
-  gap: 0.75rem;
-  margin-top: 0.5rem;
-}
-.bell-check {
-  display: flex;
-  align-items: center;
-  gap: 0.3rem;
-  font-size: 0.8rem;
-  color: var(--text-mid);
-  cursor: pointer;
-}
-.bell-check input[type="checkbox"] { accent-color: var(--gold); }
-
-/* ── Triduum ─────────────────────────────────────── */
-.triduum-text {
-  font-size: 0.9rem;
-  line-height: 1.75;
-  color: var(--text-mid);
-  font-style: italic;
-  text-align: center;
-  margin: 1.75rem 0;
-}
-
-
-/* ── History calendar ────────────────────────────── */
-.cal-toggle {
-  background: none;
-  border: none;
-  color: var(--text-dim);
-  font-family: 'IM Fell English', Georgia, serif;
-  font-size: 0.68rem;
-  letter-spacing: 0.08em;
-  cursor: pointer;
-  margin-left: 0.6rem;
-  opacity: 0.7;
-  transition: opacity 0.2s, color 0.2s;
-}
-.cal-toggle:hover { opacity: 1; color: var(--gold-dim); }
-
-.calendar {
-  margin-top: 0.75rem;
-  background: var(--bg2);
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  padding: 0.9rem 1rem 1rem;
-  animation: fadeIn 0.25s ease;
-}
-
-.cal-header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  margin-bottom: 0.65rem;
-}
-
-.cal-month {
-  font-family: 'IM Fell English SC', Georgia, serif;
-  font-size: 0.78rem;
-  letter-spacing: 0.1em;
-  color: var(--gold);
-}
-
-.cal-nav {
-  background: none;
-  border: none;
-  color: var(--text-dim);
-  font-size: 1.1rem;
-  line-height: 1;
-  padding: 0 0.35rem;
-  cursor: pointer;
-  transition: color 0.15s;
-}
-.cal-nav:hover:not(:disabled) { color: var(--gold); }
-.cal-nav:disabled { opacity: 0.2; cursor: default; }
-
-.cal-grid {
-  display: grid;
-  grid-template-columns: repeat(7, 1fr);
-  gap: 3px;
-}
-
-.cal-dow {
-  text-align: center;
-  font-size: 0.58rem;
-  letter-spacing: 0.06em;
-  color: var(--text-dim);
-  padding-bottom: 0.3rem;
-  text-transform: uppercase;
-}
-
-.cal-day {
-  aspect-ratio: 1;
-  display: grid;
-  place-items: center;
-  font-size: 0.68rem;
-  border-radius: 2px;
-  color: var(--text-mid);
-}
-
-.cal-empty  { background: none; }
-.cal-future { opacity: 0.25; }
-.cal-missed { opacity: 0.6; }
-.cal-prayed {
-  background: rgba(201, 168, 76, 0.13);
-  color: var(--gold);
-  border: 1px solid var(--gold-dim);
-}
-.cal-today {
-  outline: 1px solid var(--crimson-soft);
-  outline-offset: -1px;
-  color: var(--text);
-}
-.cal-today.cal-prayed {
-  background: rgba(201, 168, 76, 0.2);
-  outline-color: var(--gold);
-  color: var(--gold-bright);
-}
-
-/* ── Responsive ──────────────────────────────────── */
-@media (max-width: 400px) {
-  .mode-tab { font-size: 0.68rem; padding: 0.2rem 0.35rem; }
-  h1 { font-size: 1.9rem; }
-}
-
-/* ── Reduced motion ──────────────────────────────── */
-@media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after {
-    animation-duration: 0.01ms !important;
-    animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
-  }
-}
-
-/* ── No-JS fallback ──────────────────────────────── */
-noscript { display: block; text-align: center; padding: 2rem; color: var(--text-dim); font-style: italic; }
-
-/* ── Usability refresh ───────────────────────────── */
-:root {
-  --prayer-scale: 1;
-  --control-bg: color-mix(in srgb, var(--bg) 92%, transparent);
-}
-
-[data-text-size="small"]  { --prayer-scale: 0.92; }
-[data-text-size="large"]  { --prayer-scale: 1.14; }
-
-button, summary { -webkit-tap-highlight-color: transparent; }
-button:focus-visible, summary:focus-visible, input:focus-visible {
-  outline: 2px solid var(--gold-bright);
-  outline-offset: 3px;
-}
-
-.header-meta {
-  display: flex;
-  align-items: baseline;
-  justify-content: center;
-  flex-wrap: wrap;
-  gap: 0.45rem;
-  color: var(--text-mid);
-}
-.header-meta .subtitle { font-size: 0.86rem; }
-.header-meta .time-badge { margin-top: 0; }
-.meta-separator { color: var(--season-dim); font-size: 0.6rem; }
-
-.controls {
-  position: sticky;
-  top: env(safe-area-inset-top, 0);
-  z-index: 20;
-  min-height: 3.5rem;
-  margin-top: 0.5rem;
-  padding: 0.4rem;
-  background: var(--control-bg);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
-}
-.mode-tabs {
-  flex: 1;
-  padding: 3px;
-  border: 1px solid var(--border);
-  border-radius: calc(var(--radius) + 2px);
-  background: var(--bg2);
-}
-.mode-tab {
-  min-height: 2.75rem;
-  flex: 1;
-  padding: 0.5rem 0.65rem;
-  white-space: nowrap;
-}
-.mode-tab.active { background: var(--surface); }
-.icon-btn {
-  width: 2.75rem;
-  height: 2.75rem;
-}
-.icon-btn svg, .settings-action svg, .cal-toggle svg {
-  width: 1.15rem;
-  height: 1.15rem;
+svg {
+  width: 1.35rem;
+  height: 1.35rem;
   fill: none;
   stroke: currentColor;
-  stroke-width: 1.7;
-  stroke-linecap: round;
+  stroke-width: 1.55;
   stroke-linejoin: round;
+  stroke-linecap: round;
+  vertical-align: middle;
 }
-
-.settings-menu {
-  position: absolute;
-  top: calc(100% + 0.4rem);
-  right: 0;
-  width: min(19rem, calc(100vw - 2.5rem));
-  padding: 1rem;
-  background: var(--bg2);
-  border: 1px solid var(--border);
-  border-radius: 8px;
-  box-shadow: 0 12px 32px rgba(0,0,0,0.35);
+.crown svg {
+  width: 1.8rem;
+  height: 1.8rem;
 }
-.settings-section + .settings-section { margin-top: 0.9rem; }
-.settings-label {
-  display: block;
-  margin-bottom: 0.4rem;
-  color: var(--text-mid);
-  font-size: 0.75rem;
-  letter-spacing: 0.08em;
+#season,
+#position {
+  margin: 0.5rem 0 0.2rem;
+  font:
+    0.875rem/1.5 system-ui,
+    sans-serif;
+  letter-spacing: 0.09em;
   text-transform: uppercase;
+  color: var(--muted);
+  text-align: center;
 }
-.setting-segments { display: flex; gap: 0.3rem; }
-.setting-choice {
-  flex: 1;
-  min-height: 2.5rem;
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  background: var(--bg);
-  color: var(--text-mid);
-  font: inherit;
-  cursor: pointer;
-}
-.setting-choice.active { color: var(--gold); border-color: var(--gold-dim); background: var(--surface); }
-.text-size-choice.size-small { font-size: 0.8rem; }
-.text-size-choice.size-large { font-size: 1.25rem; }
-.setting-check {
-  display: flex;
-  align-items: center;
-  gap: 0.6rem;
-  min-height: 2.75rem;
-  margin-top: 0.75rem;
-  color: var(--text-mid);
-  font-size: 0.88rem;
-  cursor: pointer;
-}
-.setting-check input { width: 1.1rem; height: 1.1rem; accent-color: var(--gold); }
-.settings-actions {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 0.35rem;
-  margin-top: 0.75rem;
-  padding-top: 0.75rem;
-  border-top: 1px solid var(--border);
-}
-.settings-action {
-  min-height: 3.5rem;
-  padding: 0.4rem;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 0.3rem;
-  border: 1px solid transparent;
-  border-radius: var(--radius);
-  background: none;
-  color: var(--text-mid);
-  font-family: inherit;
-  font-size: 0.72rem;
-  cursor: pointer;
-}
-.settings-action:hover { color: var(--gold); border-color: var(--border); background: var(--surface); }
-
-.versicle-text, .response-text, .collect-text { font-size: calc(1.05rem * var(--prayer-scale)); }
-.sub-prayer-text { font-size: calc(0.96rem * var(--prayer-scale)); }
-.versicle-text, .response-text { line-height: 1.65; }
-.response-text { color: var(--text); font-weight: 600; }
-.sub-prayer-text, .collect-text { color: var(--text-mid); font-style: normal; line-height: 1.8; }
-.sub-prayer { border-radius: 7px; }
-.repeated-prayer { padding: 0; overflow: hidden; }
-.repeated-prayer summary {
-  min-height: 3rem;
-  padding: 0.75rem 1rem;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  color: var(--gold-dim);
-  font-family: 'IM Fell English SC', Georgia, serif;
-  font-size: 0.78rem;
-  letter-spacing: 0.08em;
-  cursor: pointer;
-  list-style: none;
-}
-.repeated-prayer summary::-webkit-details-marker { display: none; }
-.repeated-prayer summary span { color: var(--text-dim); font-family: 'IM Fell English', Georgia, serif; font-size: 0.72rem; letter-spacing: 0; }
-.repeated-prayer[open] .sub-prayer-text { padding: 0 1rem 1rem; }
-
-.guided-heading { display: flex; align-items: start; justify-content: space-between; gap: 1rem; }
-.guided-heading .prayer-title, .guided-heading .prayer-subtitle { text-align: left; }
-.guided-count { color: var(--text-dim); font-size: 0.75rem; white-space: nowrap; }
-.guided-progress { height: 3px; margin: -0.9rem 0 1.75rem; background: var(--border); overflow: hidden; }
-.guided-progress span { display: block; height: 100%; background: var(--season-color); transition: width 0.25s ease; }
-.guided-card {
-  min-height: 22rem;
-  padding: clamp(1.2rem, 5vw, 2rem);
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  border: 1px solid var(--border);
-  border-top: 2px solid var(--season-dim);
-  border-radius: 8px;
-  background: var(--bg2);
-}
-.guided-card .sub-prayer { margin-top: 1.5rem; }
-.guided-collect .collect-text { color: var(--text); }
-.guided-actions { display: grid; grid-template-columns: 0.7fr 1.3fr; gap: 0.75rem; margin-top: 1rem; }
-.btn-primary, .btn-secondary {
-  min-height: 3rem;
-  border-radius: var(--radius);
-  font-family: 'IM Fell English SC', Georgia, serif;
-  letter-spacing: 0.08em;
-  cursor: pointer;
-}
-.btn-primary { border: 1px solid var(--gold-dim); background: var(--gold-dim); color: var(--bg); }
-.btn-secondary { border: 1px solid var(--border); background: none; color: var(--text-mid); }
-.btn-primary:disabled, .btn-secondary:disabled { opacity: 0.4; cursor: default; }
-.completion-status { min-height: 1.2rem; margin-top: 0.65rem; text-align: center; color: var(--gold); font-size: 0.8rem; }
-
-.completion-card {
-  display: grid;
-  grid-template-columns: auto 1fr auto;
-  align-items: center;
-  gap: 0.8rem;
-  margin-top: 1rem;
-  padding: 0.9rem 1rem;
-  border: 1px solid var(--border);
-  border-radius: 8px;
-  background: var(--bg2);
-}
-.completion-icon { color: var(--gold); font-size: 1.25rem; }
-.completion-copy { display: flex; flex-direction: column; gap: 0.15rem; }
-.completion-copy strong { color: var(--text); font-weight: 400; }
-.completion-copy span { color: var(--text-dim); font-size: 0.75rem; }
-.cal-toggle {
-  min-height: 2.75rem;
+h1 {
   margin: 0;
-  padding: 0.4rem 0.55rem;
-  display: flex;
-  align-items: center;
-  gap: 0.35rem;
-  border: 1px solid transparent;
-  border-radius: var(--radius);
+  font-size: clamp(2rem, 5vw, 2.65rem);
+  font-weight: normal;
+  letter-spacing: 0.035em;
+  line-height: 1.2;
 }
-.cal-toggle:hover { border-color: var(--border); background: var(--surface); }
-.calendar { border-radius: 8px; }
-.cal-day { min-width: 2rem; }
-.btn-complete:disabled { opacity: 0.72; cursor: default; }
-
-@media (max-width: 520px) {
-  #app { padding-inline: 1rem; }
-  header { padding: 1.35rem 0 0.8rem; }
-  .header-rule { margin-bottom: 0.65rem; }
-  h1 { font-size: 2rem; margin-bottom: 0.45rem; }
-  .header-meta { gap: 0.3rem; }
-  .header-meta .subtitle, .header-meta .time-badge { font-size: 0.68rem; letter-spacing: 0.05em; }
-  .controls { margin-bottom: 1.35rem; padding-inline: 0; gap: 0.35rem; }
-  .mode-tab { min-height: 2.75rem; padding: 0.35rem 0.3rem; font-size: 0.68rem; }
-  .icon-btns { gap: 0; }
-  .prayer-subtitle { margin-bottom: 1.35rem; }
-  .verse-block { margin-bottom: 1.25rem; }
-  .sub-prayer { padding: 0.85rem; }
-  .repeated-prayer { padding: 0; }
-  .guided-card { min-height: 24rem; padding: 1.2rem; }
-  .completion-card { grid-template-columns: auto 1fr; }
-  .completion-card .cal-toggle { grid-column: 1 / -1; justify-content: center; border-top: 1px solid var(--border); border-radius: 0; }
-  .cal-day { min-width: 0; }
+.toolbar {
+  justify-content: center;
+  border-block: 1px solid var(--rule);
+  padding: 0.35rem 0;
+  flex-wrap: wrap;
+}
+#modes {
+  gap: 0.1rem;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+button,
+summary,
+label {
+  cursor: pointer;
+  min-height: 44px;
+}
+button {
+  background: transparent;
+  color: var(--ink);
+  border: 1px solid transparent;
+  font:
+    500 0.9rem/1.4 system-ui,
+    sans-serif;
+  border-radius: 0.45rem;
+  padding: 0.4rem 0.7rem;
+  min-width: 44px;
+  max-width: 100%;
+}
+button:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+button[aria-pressed='true'],
+#record,
+#next,
+#close,
+#export,
+#install {
+  background: var(--gold);
+  color: var(--page);
+}
+#open,
+#audio {
+  padding: 0.35rem;
+  color: var(--gold);
+}
+button:hover:not(:disabled),
+summary:hover {
+  text-decoration: underline;
+}
+:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
+}
+article:focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: 5px;
+}
+#prayer {
+  padding-top: 1.35rem;
+}
+article {
+  font-size: var(--size);
+  line-height: 1.6;
+}
+article p {
+  margin: 0.5em 0;
+}
+.line {
+  display: grid;
+  grid-template-columns: 1.65em 1fr;
+  margin: 0.22em 0;
+  align-items: baseline;
+}
+.line + .line {
+  font-weight: 600;
+}
+.rubric {
+  font-weight: normal;
+  color: var(--accent);
+  font-size: 0.92em;
+}
+.sr {
+  position: absolute;
+  clip-path: inset(50%);
+  height: 1px;
+  width: 1px;
+  overflow: hidden;
+}
+section + section {
+  margin-top: 1.35em;
+}
+section + section:before {
+  content: '';
+  display: block;
+  width: 22%;
+  height: 1px;
+  background: var(--rule);
+  margin: 0 auto 1.35em;
+}
+.ave {
+  margin: 0.85em 0 0.5em 1.65em;
+  border-left: 2px solid var(--rule);
+  padding-left: 1em;
+}
+.ave p,
+.closing {
+  white-space: pre-line;
+}
+.ave p {
+  margin: 0.25em 0;
+}
+h2,
+summary {
+  font-weight: normal;
+  color: var(--gold);
+  font-size: 1.1rem;
+  letter-spacing: 0.025em;
+  margin: 0;
+}
+article h2,
+article summary {
+  font-size: 0.96em;
+  font-style: italic;
+}
+section > h2 {
+  margin-top: 1em;
+}
+summary {
+  padding: 0.5rem 0;
+}
+.closing {
+  font-style: italic;
+}
+#position {
+  margin: 0 auto 1em;
+}
+.actions {
+  flex-wrap: wrap;
+  justify-content: center;
+  margin: 1.8rem 0 1rem;
+}
+.actions button,
+#prev,
+#later {
+  border-color: var(--rule);
+  padding-inline: 1rem;
+}
+#message,
+#confirmation,
+.actions p {
+  text-align: center;
+  color: var(--muted);
+}
+#message:empty,
+#confirmation:empty {
+  margin: 0;
+}
+.foot {
+  margin-top: 1.5rem;
+  color: var(--muted);
+}
+details:not(.ave) {
+  border-top: 1px solid var(--rule);
+  padding-block: 0.35rem;
+}
+a {
+  color: var(--gold);
+}
+.grid {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  text-align: center;
+  gap: 0.3rem;
+  margin: 1rem 0;
+}
+.marked {
+  text-decoration: underline;
+  font-weight: bold;
+  color: var(--gold);
+}
+[aria-current] {
+  outline: 1px solid var(--gold);
+}
+dialog {
+  width: min(27rem, 95vw);
+  max-width: 95vw;
+  max-height: 90dvh;
+  border: 1px solid var(--rule);
+  border-radius: 1rem;
+  color: var(--ink);
+  background: var(--page);
+  padding: 0 1.1rem 1rem;
+  overscroll-behavior: contain;
+  scroll-padding-top: 5rem;
+}
+body:has(dialog[open]) {
+  overflow: hidden;
+}
+dialog::backdrop {
+  background: #070812aa;
+}
+.top {
+  justify-content: space-between;
+}
+dialog .top {
+  position: sticky;
+  top: 0;
+  background: var(--page);
+  padding-block: 0.7rem;
+  border-bottom: 1px solid var(--rule);
+  z-index: 1;
+}
+dialog h2 {
+  font-size: 1.35rem;
+}
+fieldset {
+  margin: 0.75rem 0;
+  padding: 0;
+  border: 0;
+  flex-wrap: wrap;
+  min-width: 0;
+  gap: 0.2rem;
+}
+fieldset button,
+fieldset label {
+  flex: 1;
+  padding-inline: 0.3rem;
+}
+legend {
+  margin-bottom: 0.35rem;
+  color: var(--muted);
+}
+input {
+  accent-color: var(--gold);
+  width: 1.15rem;
+  height: 1.15rem;
+  flex-shrink: 0;
+}
+dialog details {
+  margin-top: 0.75rem;
+}
+dialog p {
+  color: var(--muted);
+}
+@media (max-width: 500px) {
+  .heading {
+    margin: 0 0 0.65rem;
+  }
+  .toolbar {
+    gap: 0.1rem;
+  }
+  #modes button {
+    padding-inline: 0.32rem;
+    font-size: 0.875rem;
+  }
+  .ave {
+    margin-left: 0.2em;
+    padding-left: 0.7em;
+  }
+  #season {
+    letter-spacing: 0.045em;
+  }
+  #prayer {
+    padding-top: 1rem;
+  }
+}
+@media (max-width: 386px) {
+  #modes {
+    width: 100%;
+  }
+  #app {
+    padding-inline: 0.75rem;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  #position + article {
+    animation: appear 0.16s ease-out;
+  }
+  @keyframes appear {
+    from {
+      opacity: 0.8;
+    }
+  }
+}
+@media (max-width: 24rem) {
+  dialog {
+    padding-inline: 0.65rem;
+  }
+  .top {
+    flex-wrap: wrap;
+  }
+  fieldset button {
+    min-width: 4.5rem;
+  }
+  .grid {
+    gap: 0;
+    font-size: min(1rem, 5vw);
+  }
+}
+.line {
+  text-wrap: pretty;
 }
